@@ -51,7 +51,7 @@ net_params["b"] = [None] * 2
 
 
 def initializeData(net_params, D, m, K):
-    L = len(net_params["W"])  # Assuming L is the number of layers
+    L = len(net_params["W"]) 
     for l in range(L):
         if l == 0:
             net_params["W"][l] = np.random.randn(m, D) / np.sqrt(D)

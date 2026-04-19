@@ -438,9 +438,64 @@ y_val_all   = y_all[-5000:]
 
 X_train, X_val, X_test, mean_X, std_X = normalizeData(X_train, X_val, X_test)
 
+# search for best lambda
+# print(f'\nlambda search with augmentation and m={m}')
+n_train = X_train_all.shape[1]
+n_batch = 100
+n_s_search = int(2 * np.floor(n_train / n_batch))
+n_cycles_search = 5
+
+# # 8 values uniformly on log scale from 1e-5 to 1e-1
+# l_min, l_max = -5, -1
+# lam_values = [10**(l_min + (l_max - l_min) * i / 7) for i in range(8)]
+
+# search_results = []
+
+# for lam in lam_values:
+#     print(f'\nlam={lam:.2e}')
+#     net = initializeData({'W': [None]*2, 'b': [None]*2}, d, m, K)
+    
+#     trained, *_, val_accs, update_steps = miniBatchGD(
+#         X_train_all, Y_train_all, y_train_all,
+#         X_val_all,   Y_val_all,   y_val_all,
+#         net, 1e-5, 1e-1, n_s_search, n_cycles_search, lam, n_batch, dropout_rate=0, augment=True)
+
+#     best_val_acc = max(val_accs)
+#     search_results.append((lam, best_val_acc))
+#     print(f'lam={lam:.2e}  best val acc={best_val_acc:.4f}')
+
+# print('\nSearch results sorted by validation accuracy with augmentation:')
+# for lam, acc in sorted(search_results, key=lambda x: -x[1]):
+#     print(f'lam={lam:.2e}  val acc={acc:.4f}')
+
+
+#fine search
+# l_min_fine, l_max_fine = -5, -3
+# lam_values_fine = [10**(l_min_fine + (l_max_fine - l_min_fine) * i / 7) for i in range(8)]
+
+# fine_results = []
+
+# for lam in lam_values_fine:
+#     print(f'\nlam={lam:.2e} fine search')
+#     net = initializeData({'W': [None]*2, 'b': [None]*2}, d, m, K)
+
+#     trained, *_, val_accs, update_steps = miniBatchGD(
+#         X_train_all, Y_train_all, y_train_all,
+#         X_val_all,   Y_val_all,   y_val_all,
+#         net, 1e-5, 1e-1, n_s_search, n_cycles_search, lam, n_batch,dropout_rate=0, augment=True)
+
+#     best_val_acc = max(val_accs)
+#     fine_results.append((lam, best_val_acc))
+#     print(f'lam={lam:.2e}  best val acc={best_val_acc:.4f}')
+
+# print('\nnarrow search results:')
+# for lam, acc in sorted(fine_results, key=lambda x: -x[1]):
+#     print(f'lam={lam:.2e}  val acc={acc:.4f}')
+
 
 # use best lam from fine search
-best_lam = 5.18e-4
+#best_lam = 5.18e-4
+best_lam = 1.93e-5
 
 # split — only 1000 for validation this time
 X_final_train = X_all[:, :-1000]
@@ -463,19 +518,19 @@ trained_final, train_losses_f, val_losses_f, train_costs_f, val_costs_f, \
 train_accs_f, val_accs_f, update_steps_f = miniBatchGD(
     X_final_train, Y_final_train, y_final_train,
     X_final_val,   Y_final_val,   y_final_val,
-    net_final, 1e-5, 1e-1, n_s_final, 3, best_lam, n_batch,dropout_rate=0.3,augment=True)
+    net_final, 1e-5, 1e-1, n_s_final, 5, best_lam, n_batch,dropout_rate=0,augment=True)
 
 # plot
 plotCurves(train_losses_f, val_losses_f, train_costs_f, val_costs_f,
            train_accs_f, val_accs_f, update_steps_f,
-           title=f'final_lam{best_lam:.0e}_3cycles')
+           title='bonus2_m256_aug_5cycles')
 
 # test accuracy
 fp_test  = applyNetwork(X_test, trained_final, dropout_rate=0, training=False)
 P_test   = fp_test['P']
 test_acc = computeAccuracy(P_test, y_test)
 # print(f'\nFinal test accuracy m=256 with augmentation: {test_acc:.4f}')
-print(f'\nTest accuracy m=256 + dropout=0.3 + augment: {test_acc:.4f}')
+print(f'\nBonus 2 test accuracy: {test_acc:.4f}')
 
 
 
